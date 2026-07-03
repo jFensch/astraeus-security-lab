@@ -1,0 +1,20 @@
+diff --git a/src/test/Reentrancy.sol b/src/test/Reentrancy.sol
+index 949e436..1d9cef0 100644
+--- a/src/test/Reentrancy.sol
++++ b/src/test/Reentrancy.sol
+@@ -88,10 +88,15 @@ contract ContractTest is Test {
+ 
+     function testReentrancy() public {
+         attack.Attack();
++        assertEq(address(store).balance, 0, "vulnerable store drained");
++        assertEq(address(attack).balance, 7 ether, "attacker captured store funds");
+     }
+ 
+     function test_RevertRemediated() public {
++        vm.expectRevert("send failed");
+         attackRemediated.Attack();
++        assertEq(address(storeRemediated).balance, 5 ether, "remediated store retains funds");
++        assertEq(address(attackRemediated).balance, 2 ether, "attacker balance unchanged");
+     }
+ }
+ 
